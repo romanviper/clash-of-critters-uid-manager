@@ -20,6 +20,16 @@ db.exec(`
   )
 `);
 
+db.exec(`
+  CREATE TABLE IF NOT EXISTS access_logs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    ip TEXT,
+    user_agent TEXT,
+    cookie TEXT,
+    created_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
+  )
+`);
+
 try {
   db.exec('ALTER TABLE uids ADD COLUMN copy_count INTEGER NOT NULL DEFAULT 0');
 } catch {
@@ -52,9 +62,32 @@ const server = http.createServer(async (req, res) => {
 
   try {
     if (pathname === '/' && req.method === 'GET') {
+      const ip = req.headers['x-forwarded-for'] || req.socket.remoteAddress || '';
+      const userAgent = req.headers['user-agent'] || '';
+      const cookie = req.headers['cookie'] || '';
+      db.prepare('INSERT INTO access_logs (ip, user_agent, cookie) VALUES (?, ?, ?)').run(
+        String(ip),
+        String(userAgent),
+        String(cookie)
+      );
+
+      const headers = { 'Content-Type': 'text/html; charset=utf-8' };
+      if (!cookie.includes('visitor_id=')) {
+        const visitorId = `v_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+        headers['Set-Cookie'] = `visitor_id=${visitorId}; Path=/; Max-Age=2592000; SameSite=Lax`;
+      }
+
       const html = fs.readFileSync(path.join(PUBLIC_DIR, 'index.html'), 'utf8');
-      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+      res.writeHead(200, headers);
       res.end(html);
+      return;
+    }
+
+    if (pathname === '/api/access-logs' && req.method === 'GET') {
+      const logs = db
+        .prepare('SELECT id, ip, user_agent, cookie, created_at FROM access_logs ORDER BY id DESC LIMIT 50')
+        .all();
+      sendJson(res, 200, { logs });
       return;
     }
 
