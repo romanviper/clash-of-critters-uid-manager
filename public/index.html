@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clash of Critters - Gold Rush MVP UID Manager</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --surface: #141923;
+      --surface-2: #1c2331;
+      --surface-hover: #242d3f;
+      --border: #2a3447;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --gold: #f59e0b;
+      --gold-soft: rgba(245, 158, 11, 0.14);
+      --gold-hover: #d97706;
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.14);
+      --green-hover: #059669;
+      --blue: #3b82f6;
+      --blue-hover: #2563eb;
+      --red: #ef4444;
+      --red-hover: #dc2626;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #171d2b 0%, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding: 24px 16px 40px;
+    }
+
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    header h1 {
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #fbbf24, #f59e0b);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 2px;
+    }
+
+    .stats-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .stat-pill strong {
+      color: var(--text);
+      font-size: 1rem;
+      margin-left: 4px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    .input-section h2 {
+      font-size: 1.05rem;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 88px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.95rem;
+      resize: vertical;
+      margin-bottom: 12px;
+      transition: border-color 0.15s ease;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.05s ease, border-color 0.15s ease;
+      color: #fff;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-gold {
+      background: var(--gold);
+      color: #111827;
+    }
+    .btn-gold:hover { background: var(--gold-hover); }
+
+    .btn-blue { background: var(--blue); }
+    .btn-blue:hover { background: var(--blue-hover); }
+
+    .btn-green { background: var(--green); }
+    .btn-green:hover { background: var(--green-hover); }
+
+    .btn-ghost {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover { background: var(--surface-hover); }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      border-radius: 6px;
+    }
+
+    .status-msg {
+      font-size: 0.875rem;
+      color: var(--green);
+      font-weight: 500;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 900px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .list-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .list-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .badge {
+      background: var(--gold-soft);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: var(--gold);
+      font-size: 0.8rem;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .uid-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 540px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .uid-list::-webkit-scrollbar {
+      width: 6px;
+    }
+    .uid-list::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 999px;
+    }
+
+    .uid-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .uid-item:hover {
+      background: var(--surface-hover);
+      border-color: #3a4761;
+    }
+
+    .uid-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .uid-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 1.02rem;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      user-select: all;
+    }
+
+    .copy-pill {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+    }
+
+    .copy-pill.zero {
+      background: var(--green-soft);
+      border-color: rgba(16, 185, 129, 0.35);
+      color: var(--green);
+    }
+
+    .uid-meta {
+      font-size: 0.75rem;
+      color: var(--muted);
+      width: 100%;
+    }
+
+    .uid-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 32px 12px;
+      font-size: 0.9rem;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #111827;
+      color: #fff;
+      border: 1px solid var(--gold);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Clash of Critters — Gold Rush MVP UID</h1>
+        <p>Tự động lọc trùng, đếm lượt copy &amp; đưa UID ít copy nhất lên đầu</p>
+      </div>
+      <div class="stats-bar">
+        <div class="stat-pill">Đang chờ:<strong id="statActive">0</strong></div>
+        <div class="stat-pill">Đã Claim:<strong id="statClaimed">0</strong></div>
+        <div class="stat-pill">Tổng lượt Copy:<strong id="statCopies">0</strong></div>
+      </div>
+    </header>
+
+    <section class="card input-section">
+      <h2>Nhập danh sách UID (tự động tách &amp; lọc trùng)</h2>
+      <textarea
+        id="rawInput"
+        placeholder="Dán dãy UID vào đây, ví dụ: 34884587  33843846  36259193  34508298..."
+      ></textarea>
+      <div class="actions-row">
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button class="btn btn-gold" id="addBtn">Tách &amp; Lưu UID</button>
+          <button class="btn btn-ghost" id="clearInputBtn">Xóa ô nhập</button>
+        </div>
+        <span class="status-msg" id="importStatus"></span>
+      </div>
+    </section>
+
+    <div class="grid">
+      <section class="card">
+        <div class="list-header">
+          <div class="list-title">
+            <span>Danh sách chờ</span>
+            <span class="badge" id="activeCount">0</span>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-blue btn-sm" id="copyAllActiveBtn">Copy tất cả</button>
+            <button class="btn btn-ghost btn-sm" id="resetAllCopyBtn">Reset lượt copy</button>
+            <button class="btn btn-ghost btn-sm" id="clearActiveBtn">Xóa hết</button>
+          </div>
+        </div>
+        <div class="uid-list" id="activeList"></div>
+      </section>
+
+      <section class="card">
+        <div class="list-header">
+          <div class="list-title">
+            <span>Danh sách phụ (Đã Claim)</span>
+            <span class="badge" id="claimedCount">0</span>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-blue btn-sm" id="copyAllClaimedBtn">Copy tất cả</button>
+            <button class="btn btn-ghost btn-sm" id="clearClaimedBtn">Xóa hết</button>
+          </div>
+        </div>
+        <div class="uid-list" id="claimedList"></div>
+      </section>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const rawInput = document.getElementById('rawInput');
+    const addBtn = document.getElementById('addBtn');
+    const clearInputBtn = document.getElementById('clearInputBtn');
+    const importStatus = document.getElementById('importStatus');
+    const activeList = document.getElementById('activeList');
+    const claimedList = document.getElementById('claimedList');
+    const activeCount = document.getElementById('activeCount');
+    const claimedCount = document.getElementById('claimedCount');
+    const statActive = document.getElementById('statActive');
+    const statClaimed = document.getElementById('statClaimed');
+    const statCopies = document.getElementById('statCopies');
+    const copyAllActiveBtn = document.getElementById('copyAllActiveBtn');
+    const resetAllCopyBtn = document.getElementById('resetAllCopyBtn');
+    const copyAllClaimedBtn = document.getElementById('copyAllClaimedBtn');
+    const clearActiveBtn = document.getElementById('clearActiveBtn');
+    const clearClaimedBtn = document.getElementById('clearClaimedBtn');
+    const toast = document.getElementById('toast');
+
+    let state = { active: [], claimed: [] };
+    let toastTimer = null;
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+    }
+
+    async function writeClipboard(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+    }
+
+    async function copySingleUid(uid) {
+      await writeClipboard(uid);
+      const res = await fetch(`/api/uids/${encodeURIComponent(uid)}/copy`, { method: 'POST' });
+      if (res.ok) {
+        const data = await res.json();
+        showToast(`Đã copy ${uid} (${data.copy_count} lần)`);
+        await loadUids();
+      } else {
+        showToast(`Đã copy: ${uid}`);
+      }
+    }
+
+    async function resetSingleCopy(uid) {
+      const res = await fetch(`/api/uids/${encodeURIComponent(uid)}/reset-copy`, { method: 'POST' });
+      if (res.ok) {
+        showToast(`Đã reset lượt copy: ${uid}`);
+        await loadUids();
+      }
+    }
+
+    async function loadUids() {
+      const res = await fetch('/api/uids');
+      state = await res.json();
+      render();
+    }
+
+    function render() {
+      activeCount.textContent = state.active.length;
+      claimedCount.textContent = state.claimed.length;
+      statActive.textContent = state.active.length;
+      statClaimed.textContent = state.claimed.length;
+
+      const totalCopies = [...state.active, ...state.claimed].reduce(
+        (sum, item) => sum + (item.copy_count || 0),
+        0
+      );
+      statCopies.textContent = totalCopies;
+
+      if (state.active.length === 0) {
+        activeList.innerHTML = '<div class="empty">Chưa có UID nào trong danh sách chờ.</div>';
+      } else {
+        activeList.innerHTML = '';
+        for (const item of state.active) {
+          const count = item.copy_count || 0;
+          const row = document.createElement('div');
+          row.className = 'uid-item';
+
+          const left = document.createElement('div');
+          left.className = 'uid-info';
+          left.innerHTML = `
+            <span class="uid-code">${escapeHtml(item.uid)}</span>
+            <span class="copy-pill ${count === 0 ? 'zero' : ''}">Copy: ${count}</span>
+          `;
+
+          const right = document.createElement('div');
+          right.className = 'uid-actions';
+
+          const copyBtn = document.createElement('button');
+          copyBtn.className = 'btn btn-blue btn-sm';
+          copyBtn.textContent = 'Copy';
+          copyBtn.onclick = () => copySingleUid(item.uid);
+
+          const resetBtn = document.createElement('button');
+          resetBtn.className = 'btn btn-ghost btn-sm';
+          resetBtn.textContent = 'Reset';
+          resetBtn.title = 'Đặt lại số lần copy về 0';
+          resetBtn.onclick = () => resetSingleCopy(item.uid);
+
+          const claimBtn = document.createElement('button');
+          claimBtn.className = 'btn btn-green btn-sm';
+          claimBtn.textContent = 'Claim';
+          claimBtn.onclick = () => claimUid(item.uid);
+
+          right.append(copyBtn, resetBtn, claimBtn);
+          row.append(left, right);
+          activeList.appendChild(row);
+        }
+      }
+
+      if (state.claimed.length === 0) {
+        claimedList.innerHTML = '<div class="empty">Chưa có UID nào được Claim.</div>';
+      } else {
+        claimedList.innerHTML = '';
+        for (const item of state.claimed) {
+          const row = document.createElement('div');
+          row.className = 'uid-item';
+
+          const left = document.createElement('div');
+          left.className = 'uid-info';
+          left.innerHTML = `
+            <span class="uid-code">${escapeHtml(item.uid)}</span>
+            <span class="copy-pill">Copy: ${item.copy_count || 0}</span>
+            <div class="uid-meta">Claimed: ${escapeHtml(item.claimed_at || '')}</div>
+          `;
+
+          const right = document.createElement('div');
+          right.className = 'uid-actions';
+
+          const copyBtn = document.createElement('button');
+          copyBtn.className = 'btn btn-blue btn-sm';
+          copyBtn.textContent = 'Copy';
+          copyBtn.onclick = () => copySingleUid(item.uid);
+
+          const unclaimBtn = document.createElement('button');
+          unclaimBtn.className = 'btn btn-ghost btn-sm';
+          unclaimBtn.textContent = 'Hoàn tác';
+          unclaimBtn.onclick = () => unclaimUid(item.uid);
+
+          right.append(copyBtn, unclaimBtn);
+          row.append(left, right);
+          claimedList.appendChild(row);
+        }
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    addBtn.onclick = async () => {
+      const rawText = rawInput.value.trim();
+      if (!rawText) {
+        showToast('Vui lòng nhập UID trước!');
+        return;
+      }
+      const res = await fetch('/api/uids', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ rawText }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || 'Có lỗi xảy ra');
+        return;
+      }
+      importStatus.textContent = `Đã thêm ${data.added} UID mới (bỏ qua ${data.skipped} UID trùng).`;
+      rawInput.value = '';
+      await loadUids();
+    };
+
+    clearInputBtn.onclick = () => {
+      rawInput.value = '';
+      importStatus.textContent = '';
+    };
+
+    async function claimUid(uid) {
+      const res = await fetch(`/api/uids/${encodeURIComponent(uid)}/claim`, { method: 'POST' });
+      if (res.ok) {
+        showToast(`Đã Claim: ${uid}`);
+        await loadUids();
+      }
+    }
+
+    async function unclaimUid(uid) {
+      const res = await fetch(`/api/uids/${encodeURIComponent(uid)}/unclaim`, { method: 'POST' });
+      if (res.ok) {
+        showToast(`Đã hoàn tác: ${uid}`);
+        await loadUids();
+      }
+    }
+
+    copyAllActiveBtn.onclick = async () => {
+      if (state.active.length === 0) return showToast('Danh sách trống!');
+      const text = state.active.map((x) => x.uid).join('\n');
+      await writeClipboard(text);
+      showToast(`Đã copy ${state.active.length} UID chờ!`);
+    };
+
+    resetAllCopyBtn.onclick = async () => {
+      if (!confirm('Reset số lần copy của tất cả UID về 0?')) return;
+      const res = await fetch('/api/uids/reset-copy', { method: 'POST' });
+      if (res.ok) {
+        showToast('Đã reset toàn bộ lượt copy về 0!');
+        await loadUids();
+      }
+    };
+
+    copyAllClaimedBtn.onclick = async () => {
+      if (state.claimed.length === 0) return showToast('Danh sách trống!');
+      const text = state.claimed.map((x) => x.uid).join('\n');
+      await writeClipboard(text);
+      showToast(`Đã copy ${state.claimed.length} UID đã Claim!`);
+    };
+
+    clearActiveBtn.onclick = async () => {
+      if (state.active.length === 0) return;
+      if (!confirm('Xóa toàn bộ danh sách chờ?')) return;
+      await fetch('/api/uids?status=active', { method: 'DELETE' });
+      await loadUids();
+    };
+
+    clearClaimedBtn.onclick = async () => {
+      if (state.claimed.length === 0) return;
+      if (!confirm('Xóa toàn bộ danh sách đã Claim?')) return;
+      await fetch('/api/uids?status=claimed', { method: 'DELETE' });
+      await loadUids();
+    };
+
+    loadUids();
+  </script>
+</body>
+</html>

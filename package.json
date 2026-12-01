@@ -1,0 +1,12 @@
+{
+  "name": "clash-of-critters-uid-manager",
+  "version": "1.0.0",
+  "description": "Gold Rush MVP UID Manager for Clash of Critters",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  }
+}
