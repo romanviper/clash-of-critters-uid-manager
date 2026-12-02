@@ -519,8 +519,8 @@
               ? (b.copy_count || 0) - (a.copy_count || 0)
               : (a.copy_count || 0) - (b.copy_count || 0);
           if (byCopy !== 0) return byCopy;
-          // Tie-break: UID tăng dần (số nhỏ → lớn)
-          return String(a.uid).localeCompare(String(b.uid), undefined, { numeric: true });
+          // Tie-break: UID giảm dần (số lớn → nhỏ)
+          return String(b.uid).localeCompare(String(a.uid), undefined, { numeric: true });
         });
         for (const item of sortedActive) {
           const count = item.copy_count || 0;
