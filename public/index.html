@@ -233,6 +233,21 @@
       flex-wrap: wrap;
     }
 
+    .sort-select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .sort-select:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+
     .uid-list {
       display: flex;
       flex-direction: column;
@@ -383,6 +398,10 @@
             <span class="badge" id="activeCount">0</span>
           </div>
           <div class="header-actions">
+            <select class="sort-select" id="activeSortSelect" title="Sắp xếp theo lượt copy">
+              <option value="asc">Copy: ít → nhiều</option>
+              <option value="desc">Copy: nhiều → ít</option>
+            </select>
             <button class="btn btn-blue btn-sm" id="copyAllActiveBtn">Copy tất cả</button>
             <button class="btn btn-ghost btn-sm" id="resetAllCopyBtn">Reset lượt copy</button>
             <button class="btn btn-ghost btn-sm" id="clearActiveBtn">Xóa hết</button>
@@ -421,6 +440,7 @@
     const statActive = document.getElementById('statActive');
     const statClaimed = document.getElementById('statClaimed');
     const statCopies = document.getElementById('statCopies');
+    const activeSortSelect = document.getElementById('activeSortSelect');
     const copyAllActiveBtn = document.getElementById('copyAllActiveBtn');
     const resetAllCopyBtn = document.getElementById('resetAllCopyBtn');
     const copyAllClaimedBtn = document.getElementById('copyAllClaimedBtn');
@@ -493,7 +513,12 @@
         activeList.innerHTML = '<div class="empty">Chưa có UID nào trong danh sách chờ.</div>';
       } else {
         activeList.innerHTML = '';
-        for (const item of state.active) {
+        const sortedActive = [...state.active].sort((a, b) =>
+          activeSortSelect.value === 'desc'
+            ? (b.copy_count || 0) - (a.copy_count || 0) || a.id - b.id
+            : (a.copy_count || 0) - (b.copy_count || 0) || a.id - b.id
+        );
+        for (const item of sortedActive) {
           const count = item.copy_count || 0;
           const row = document.createElement('div');
           row.className = 'uid-item';
@@ -615,6 +640,8 @@
         await loadUids();
       }
     }
+
+    activeSortSelect.onchange = () => render();
 
     copyAllActiveBtn.onclick = async () => {
       if (state.active.length === 0) return showToast('Danh sách trống!');
